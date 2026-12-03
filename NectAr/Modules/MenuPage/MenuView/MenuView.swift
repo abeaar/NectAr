@@ -9,9 +9,13 @@ import SwiftUI
 
 struct MenuView: View {
     
-    @State private var presenter = MenuPresenter()
+    @State private var presenter: MenuPresenter
 
     private let cardWidth: CGFloat = 500
+
+    init(presenter: MenuPresenter) {
+        _presenter = State(initialValue: presenter)
+    }
 
     var body: some View {
         ZStack {
@@ -34,46 +38,43 @@ struct MenuView: View {
                         // carousel
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: -50) {
-                                ForEach(StoryCatalog.all) { story in
+                                ForEach(presenter.stories) { story in
                                     
                                     ExpandableCard(
-                                        story: story
+                                        story: story,
+                                        presenter: presenter
                                     )
                                     .frame(width: cardWidth)
                                     .scrollTransition(axis: .horizontal) { content, phase in
                                         content
                                             .scaleEffect(phase.isIdentity ? 1.0 : 0.5)
                                     }
-                                    .zIndex(presenter.expandedStoryID == story.id ? 2 : (presenter.activeStoryID == story.id ? 1 : 0))
+                                    .zIndex(presenter.isExpanded(story.id) ? 2 : (presenter.isActive(story.id) ? 1 : 0))
                                 }
                             }
-                            .frame(height: 500)
-                            .scrollClipDisabled()
-                            .safeAreaPadding(.horizontal, horizontalPadding)
-                            .scrollTargetBehavior(.viewAligned)
-                            .scrollPosition(id: $presenter.activeStoryID)
-                            .onChange(of: presenter.activeStoryID) { oldValue, newValue in
-                                guard oldValue != newValue else { return }
-                                //                            sound.play("CardBubble.mp3")
-                                withAnimation(.easeInOut(duration: 0.3)) {
-                                    presenter.expandedStoryID = nil
-                                }
-                            }
+                            .scrollTargetLayout()
+                        }
+                        .frame(height: 500)
+                        .scrollClipDisabled()
+                        .safeAreaPadding(.horizontal, horizontalPadding)
+                        .scrollTargetBehavior(.viewAligned)
+                        .scrollPosition(id: $presenter.activeStoryID)
+                        .onChange(of: presenter.activeStoryID) { oldValue, newValue in
+                            guard oldValue != newValue else { return }
+                            presenter.activeStoryChanged()
                         }
                         .padding(.top, 85)
                         
                         HStack(spacing: 12) {
-                            ForEach(StoryCatalog.all) { story in
+                            ForEach(presenter.stories) { story in
                                 Circle()
-                                    .fill(presenter.activeStoryID == story.id ? Theme.brown : Theme.brown.opacity(0.3))
+                                    .fill(presenter.isActive(story.id) ? Theme.brown : Theme.brown.opacity(0.3))
                                     .frame(width: 12, height: 12)
                                     .animation(.easeInOut, value: presenter.activeStoryID)
                             }
                         }
                         .onAppear {
-                            if presenter.activeStoryID == nil {
-                                presenter.activeStoryID = StoryCatalog.all.first?.id
-                            }
+                            presenter.selectFirstStoryIfNeeded()
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -84,5 +85,9 @@ struct MenuView: View {
 }
 
 #Preview {
-    MenuView()
+    MenuRouter.createModule(
+        quizUnlockService: QuizUnlockService(),
+        onStart: { _ in },
+        onQuiz: {}
+    )
 }

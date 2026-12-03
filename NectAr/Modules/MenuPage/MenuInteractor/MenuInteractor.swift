@@ -7,7 +7,7 @@
 
 import Foundation
 
-class MenuInteractor {
+final class MenuInteractor {
     private let quizUnlockService: QuizUnlockService
 
     init(quizUnlockService: QuizUnlockService) {
@@ -18,7 +18,7 @@ class MenuInteractor {
         return StoryCatalog.all
     }
 
-    func isQuizUnlocked(for storyID: String) -> Bool {
+    func isQuizUnlocked(for storyID: Story.ID) -> Bool {
         return quizUnlockService.isUnlocked(storyID)
     }
 }

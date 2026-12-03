@@ -7,27 +7,30 @@
 
 import SwiftUI
 
-class MenuRouter {
-    private var onStart: ((Story.ID) -> Void)?
-    private var onQuiz: (() -> Void)?
-    
+final class MenuRouter {
+    private let onStart: (Story.ID) -> Void
+    private let onQuiz: () -> Void
+
+    init(onStart: @escaping (Story.ID) -> Void, onQuiz: @escaping () -> Void) {
+        self.onStart = onStart
+        self.onQuiz = onQuiz
+    }
+
     func navStory(id: Story.ID) {
-        onStart?(id)
+        onStart(id)
     }
-    
+
     func navQuiz() {
-        onQuiz?()
+        onQuiz()
     }
-    
-    static func createModule( quizUnlockService: QuizUnlockService, onStart: @escaping (Story.ID) -> Void, onQuiz: @escaping () -> Void) -> some View {
-            let router = MenuRouter()
-            router.onStart = onStart
-            router.onQuiz = onQuiz
 
-            let interactor = MenuInteractor(quizUnlockService: quizUnlockService)
-            let presenter = MenuPresenter(interactor: interactor)
-            let view = MenuView()
-
-            return view
-        }
+    static func createModule(
+        quizUnlockService: QuizUnlockService,
+        onStart: @escaping (Story.ID) -> Void,
+        onQuiz: @escaping () -> Void
+    ) -> MenuView {
+        let router = MenuRouter(onStart: onStart, onQuiz: onQuiz)
+        let interactor = MenuInteractor(quizUnlockService: quizUnlockService)
+        return MenuView(presenter: MenuPresenter(interactor: interactor, router: router))
+    }
 }

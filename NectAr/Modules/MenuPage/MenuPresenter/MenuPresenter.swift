@@ -8,54 +8,65 @@
 import Foundation
 import SwiftUI
 
+/// Shared by `MenuView` and every `ExpandableCard`, so they all agree on which
+/// card is active and which one is expanded.
 @Observable
-class MenuPresenter {
+final class MenuPresenter {
     private let interactor: MenuInteractor
     private let router: MenuRouter
-//    private let sound = SoundViewModel()
-    
-    var stories: [Story] = []
+    private let sound = SoundViewModel()
+
+    let stories: [Story]
     var activeStoryID: Story.ID?
-    var expandedStoryID: Story.ID?
-    var isActive: Bool!
-    var isExpanded: Bool {
-        expandedStoryID != nil
+    private(set) var expandedStoryID: Story.ID?
+
+    init(interactor: MenuInteractor, router: MenuRouter) {
+        self.interactor = interactor
+        self.router = router
+        stories = interactor.fetchStories()
     }
 
-    init(interactor: MenuInteractor = MenuInteractor(quizUnlockService: QuizUnlockService()), router: MenuRouter = MenuRouter()) {
-            self.interactor = interactor
-            self.router = router
-        }
-
-    func loadContent() {
-        stories = interactor.fetchStories()
+    func selectFirstStoryIfNeeded() {
         if activeStoryID == nil {
             activeStoryID = stories.first?.id
         }
     }
 
-    func isQuizUnlocked(for storyID: String) -> Bool {
-        return interactor.isQuizUnlocked(for: storyID)
+    func isActive(_ storyID: Story.ID) -> Bool {
+        activeStoryID == storyID
     }
 
-    func selectStory(id: Story.ID) {
-        guard activeStoryID != id else { return }
-//        sound.play("CardBubble.mp3")
-        activeStoryID = id
-        expandedStoryID = nil
+    func isExpanded(_ storyID: Story.ID) -> Bool {
+        expandedStoryID == storyID
     }
-    
+
+    func isQuizUnlocked(for storyID: Story.ID) -> Bool {
+        interactor.isQuizUnlocked(for: storyID)
+    }
+
+    func activeStoryChanged() {
+        sound.play("CardBubble.mp3")
+        withAnimation(.easeInOut(duration: 0.3)) {
+            expandedStoryID = nil
+        }
+    }
+
     func expandCard(id: Story.ID) {
-//        sound.play("bubble.mp3")
-        expandedStoryID = id
+        guard isActive(id), !isExpanded(id) else { return }
+        sound.play("bubble.mp3")
+        withAnimation(Theme.easeOutBack) {
+            expandedStoryID = id
+        }
     }
 
     func collapseCard() {
-        expandedStoryID = nil
+        withAnimation(Theme.easeInBack) {
+            expandedStoryID = nil
+        }
     }
 
     func playStory(id: Story.ID) {
-//        sound.play("bubble.mp3")
+        sound.play("bubble.mp3")
         router.navStory(id: id)
     }
 

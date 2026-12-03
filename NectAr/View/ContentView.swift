@@ -25,15 +25,15 @@ struct ContentView: View {
                 currentPhase = .menu
             })
         case .menu:
-            MenuView(
+            MenuRouter.createModule(
+                quizUnlockService: quizUnlockService,
                 onStart: { storyID in
                     prepExplainService.step(forStory: storyID)
                     currentPhase = .ar(storyID)
                 },
                 onQuiz: {
                     currentPhase = .quiz
-                },
-                quizUnlockService: quizUnlockService
+                }
             )
         case .ar(let storyID):
             ARExperienceView(
