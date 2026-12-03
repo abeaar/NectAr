@@ -88,6 +88,8 @@ final class ARViewModel<Manager: ARSessionManaging> {
 }
 
 extension ARViewModel where Manager == ARSessionManager {
+    var isCameraDenied: Bool { sessionManager.isCameraDenied }
+
     convenience init() {
         self.init(sessionManager: ARSessionManager())
     }

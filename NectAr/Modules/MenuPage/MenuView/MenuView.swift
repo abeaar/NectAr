@@ -66,7 +66,7 @@ struct MenuView: View {
                         .padding(.top, 85)
                         
                         HStack(spacing: 12) {
-                            ForEach(presenter.stories) { story in
+                            ForEach(presenter.stories.count > 1 ? presenter.stories : []) { story in
                                 Circle()
                                     .fill(presenter.isActive(story.id) ? Theme.brown : Theme.brown.opacity(0.3))
                                     .frame(width: 12, height: 12)

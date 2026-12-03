@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import Observation
 
 struct QuizAnswerResult {
     let selectedAnswerIndex: Int
@@ -18,6 +19,8 @@ struct QuizResult {
     let isPassing: Bool
 }
 
+/// Observable so the question text changes when the quiz moves on.
+@Observable
 final class QuizInteractor {
     let questions: [Question]
 

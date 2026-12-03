@@ -66,6 +66,16 @@ struct ARExperienceView: View {
                     onQuiz: onQuiz
                 )
             }
+
+            if arViewModel.isCameraDenied {
+                CameraDeniedView(onBack: {
+                    placementViewModel.tearDown()
+                    mascotViewModel.tearDown()
+                    prepExplainVM.reset()
+                    arViewModel.pause()
+                    onExitToMenu()
+                })
+            }
         }
     }
 }

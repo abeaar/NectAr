@@ -15,7 +15,7 @@ final class MenuInteractor {
     }
 
     func fetchStories() -> [Story] {
-        return StoryCatalog.all
+        return StoryCatalog.released
     }
 
     func isQuizUnlocked(for storyID: Story.ID) -> Bool {
